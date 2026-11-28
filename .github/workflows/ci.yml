@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze-and-test:
+    name: Analyze + test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test --reporter expanded
+
+  rules-tests:
+    name: Firestore rules tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install rules-test deps
+        run: |
+          if [ -f rules-tests/package.json ]; then
+            npm --prefix rules-tests ci || npm --prefix rules-tests install
+          fi
+
+      - name: Run rules tests against the emulator
+        run: |
+          if [ -f rules-tests/package.json ]; then
+            npx --yes firebase-tools emulators:exec \
+              --only firestore,storage \
+              --project nightjar-ci \
+              "npm --prefix rules-tests test"
+          else
+            echo "No rules-tests/package.json present; skipping."
+          fi
+        env:
+          CI: 'true'

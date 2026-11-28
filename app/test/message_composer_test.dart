@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nightjar/core/constants.dart';
 import 'package:nightjar/features/incident/incident_repository.dart';
 import 'package:nightjar/features/incident/sms_sender.dart';
 
@@ -24,7 +25,7 @@ void main() {
         message,
         'Alert from Amal. Live location: '
         'https://maps.google.com/?q=1.352100,103.819800 '
-        'Details: https://quiet-tally.web.app/i/$token',
+        'Details: ${PageLinks.incident(token)}',
       );
     });
 
@@ -32,7 +33,7 @@ void main() {
       final message = MessageComposer.build(ownerName: 'Amal', token: token);
       expect(
         message,
-        'Alert from Amal. Details: https://quiet-tally.web.app/i/$token',
+        'Alert from Amal. Details: ${PageLinks.incident(token)}',
       );
     });
 
@@ -75,7 +76,15 @@ void main() {
         fix: fix(),
       );
       expect(message.contains('\u2014'), isFalse);
-      expect(message.toLowerCase().contains('nightjar'), isFalse);
+      // The tracking URL embeds the Firebase project id ("nightjar-8d561"), so
+      // strip our own links before checking the human-readable text is neutral.
+      final prose = message
+          .replaceAll(PageLinks.incident(token), '')
+          .replaceAll(
+            RegExp(r'https://maps\.google\.com/\S+'),
+            '',
+          );
+      expect(prose.toLowerCase().contains('nightjar'), isFalse);
     });
   });
 

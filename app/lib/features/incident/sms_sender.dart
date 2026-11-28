@@ -101,9 +101,13 @@ class MessageComposer {
     if (message.codeUnits.any((unit) => unit > 127)) {
       return 'not_ascii';
     }
-    final lower = message.toLowerCase();
+    // The app's own tracking URL contains the Firebase project id, which may
+    // itself contain a forbidden term (e.g. "nightjar-8d561.web.app"). Strip our
+    // own links before the forbidden-term scan so a valid alert never trips the
+    // filter on infrastructure we generated ourselves.
+    var scanned = message.replaceAll(PageLinks.base, '');
     for (final term in EditedCopy.forbiddenTerms) {
-      if (lower.contains(term)) {
+      if (scanned.toLowerCase().contains(term)) {
         return 'forbidden_term';
       }
     }

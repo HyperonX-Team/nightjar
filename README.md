@@ -88,3 +88,9 @@ background SMS, so Play distribution is out of scope. Distribution requires a
 legal review for recording consent in the target jurisdiction, plus Terms and
 Privacy pages. See `docs/SETUP.md` for the owner-facing setup steps and
 `docs/VERIFICATION.md` for what has been verified and what has not.
+
+## Community
+
+Questions, ideas, or want to follow along? Join the Discord:
+
+**[discord.gg/qtS7NvaZc2](https://discord.gg/qtS7NvaZc2)**
